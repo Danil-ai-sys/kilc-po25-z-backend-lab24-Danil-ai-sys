@@ -33,7 +33,7 @@ class Bid(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     amount: Mapped[int]
-    lot_id: Mapped[int] = mapped_column(ForeignKey("lots.id"))
+    lot_id: Mapped[int] = mapped_column(ForeignKey("lots.id"), index=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
 
     lot: Mapped[Lot] = relationship(back_populates="bids")

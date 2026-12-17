@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.security import get_current_user
 from app.database import get_db
@@ -35,12 +35,17 @@ def create_bid(
 @router.get("", response_model=list[BidOut])
 def list_bids(
     lot_id: int,
-    limit: int = Query(20, ge=1, le=100),
+    limit: int = Query(20, ge=1, le=1000),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
 ):
     find_lot(db, lot_id)
     bids = db.scalars(
-        select(Bid).where(Bid.lot_id == lot_id).order_by(Bid.id).limit(limit).offset(offset)
+        select(Bid)
+        .options(selectinload(Bid.user))
+        .where(Bid.lot_id == lot_id)
+        .order_by(Bid.id)
+        .limit(limit)
+        .offset(offset)
     )
     return [bid_out(bid) for bid in bids]
