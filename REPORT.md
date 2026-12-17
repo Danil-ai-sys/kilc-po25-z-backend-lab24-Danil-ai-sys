@@ -1,11 +1,11 @@
 # Report, lab 24
 
-**Name:**
-**Group:**
+**Name: Sobar Danil**
+**Group: PO 25-Z**
 
 ## PR
 
-- My `speed` PR:
+- My `speed` PR: 
 
 ## Numbers from `python bench.py`
 
@@ -21,7 +21,8 @@ SCAN bids
 
 SQLite plan after the index:
 
-SEARCH bids USING INDEX ix_bids_lot_id (lot_id=?)
+SQLite plan for WHERE bids.lot_id = 1:  SEARCH bids USING INDEX ix_bids_lot_id (lot_id=?)
+SCAN = reads every row.  SEARCH ... USING INDEX = jumps straight to the rows.
 
 ## Check
 
