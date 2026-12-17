@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.security import get_current_user
 from app.database import get_db
@@ -28,12 +28,12 @@ def create_lot(body: LotIn, user: User = Depends(get_current_user), db: Session 
 
 @router.get("", response_model=list[LotOut])
 def list_lots(
-    limit: int = Query(20, ge=1, le=100),
+    limit: int = Query(20, ge=1, le=1000),
     offset: int = Query(0, ge=0),
     search: str | None = Query(None, min_length=1, max_length=100),
     db: Session = Depends(get_db),
 ):
-    query = select(Lot).order_by(Lot.id).limit(limit).offset(offset)
+    query = select(Lot).options(selectinload(Lot.owner)).order_by(Lot.id).limit(limit).offset(offset)
     if search:
         query = query.where(Lot.title.icontains(search, autoescape=True))
     lots = db.scalars(query)
